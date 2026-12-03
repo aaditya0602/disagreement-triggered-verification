@@ -245,11 +245,17 @@ def main(argv=None):
     ap.add_argument("--results-dir", default="results")
     ap.add_argument("--data-dir", default="data/processed")
     ap.add_argument("--first-seed-only", action="store_true", help="restrict to seed 0 (matches ablation runs)")
+    ap.add_argument("--common-items", action="store_true",
+                    help="restrict every tag to the (dataset, item) pairs present in all tags, for fair ablations")
     args = ap.parse_args(argv)
     examples = load_examples(args.data_dir)
+    all_recs = {t: load_records([t], args.results_dir) for t in args.tags}
+    if args.common_items:
+        common = set.intersection(*({(r["dataset"], r["id"]) for r in rs} for rs in all_recs.values()))
+        all_recs = {t: [r for r in rs if (r["dataset"], r["id"]) in common] for t, rs in all_recs.items()}
     summaries = {}
     for tag in args.tags:
-        recs = load_records([tag], args.results_dir)
+        recs = all_recs[tag]
         if args.first_seed_only:
             recs = [r for r in recs if r["seed"] == 0]
         s = analyze(recs, examples)
