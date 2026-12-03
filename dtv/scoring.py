@@ -6,6 +6,7 @@ import string
 _ANSWER_RE = re.compile(r"answer\s*(?:is)?\s*[:：]\s*(.+)", re.IGNORECASE)
 _BOXED_RE = re.compile(r"\\boxed\{([^{}]*)\}")
 _NUM_RE = re.compile(r"-?\d[\d,]*(?:\.\d+)?(?:\s*/\s*\d+(?:\.\d+)?)?|-?\.\d+")
+_PREFIX_RE = re.compile(r"^(?:final\s+)?answer\s*(?:is)?\s*[:：]\s*", re.IGNORECASE)
 _ARTICLES = {"a", "an", "the"}
 
 
@@ -28,7 +29,14 @@ def extract_answer(text: str | None) -> str | None:
     if boxed:
         ans = boxed[-1]
     ans = ans.replace("**", "").replace("`", "").strip()
-    ans = ans.split("\n")[0].strip().rstrip(".").strip()
+    ans = ans.split("\n")[0].strip()
+    ans = re.sub(r"\\[\[\]()]|\\text\{|\$", " ", ans)
+    if ans.count("}") > ans.count("{"):
+        ans = ans.replace("}", "")
+    prev = None
+    while prev != ans:
+        prev = ans
+        ans = _PREFIX_RE.sub("", ans).strip().strip("<>[]\\").strip().rstrip(".").strip()
     return ans or None
 
 

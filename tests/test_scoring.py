@@ -10,6 +10,12 @@ class TestExtract(unittest.TestCase):
     def test_last_answer_wins(self):
         self.assertEqual(extract_answer("Answer: 3\nWait, recheck.\nAnswer: 5."), "5")
 
+    def test_repeated_marker_and_bold(self):
+        self.assertEqual(extract_answer("**Answer: Answer: 12**"), "12")
+        self.assertEqual(extract_answer("Final Answer: <42>"), "42")
+        self.assertEqual(extract_answer("\\[ \\text{Answer: 1630} \\]"), "1630")
+        self.assertEqual(extract_answer("Answer: \\( \\boxed{12} \\)"), "12")
+
     def test_boxed(self):
         self.assertEqual(extract_answer("so \\boxed{18} cookies"), "18")
 
