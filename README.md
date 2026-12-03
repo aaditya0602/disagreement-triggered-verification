@@ -105,7 +105,20 @@ P(wrong | agree), the agreement-but-wrong rate, the recall of single-agent error
 
 ## Results
 
-Coming soon.
+*Preliminary: seed 0, 150 questions per dataset, Qwen2.5-3B-Instruct. Full 3-seed results and ablations will replace this section.*
+
+| workflow | GSM8K acc % | GSM8K tokens/q | TabMWP acc % | TabMWP tokens/q |
+|---|---|---|---|---|
+| Single agent | 82.7 | 394 | 88.0 | 350 |
+| Self-consistency (3 votes) | 88.0 | 1159 | 88.7 | 1053 |
+| Always verify | 85.3 | 1673 | 88.7 | 1477 |
+| **Disagreement-triggered (ours)** | 85.3 | 1046 | 89.3 | 952 |
+| **Triggered vote (ours)** | 88.0 | 870 | 87.3 | 800 |
+
+* **GSM8K:** the verifier runs on 21% of questions (37% fewer tokens than always-verify). When the two solvers agree, the single agent is wrong 3% of the time, vs 72% when they disagree (AUROC 0.91).
+* **TabMWP:** the verifier runs on 21% of questions (36% fewer tokens than always-verify). When the two solvers agree, the single agent is wrong 1% of the time, vs 53% when they disagree (AUROC 0.92).
+
+Full tables: `results/main/summary.md`. Figures: `figures/`.
 
 ## Team
 
