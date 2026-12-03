@@ -1,0 +1,61 @@
+{
+  "seed": 4824,
+  "gsm8k": {
+    "full_after_cleaning": {
+      "n": 1319,
+      "bins": {
+        "easy": 697,
+        "medium": 472,
+        "hard": 150
+      },
+      "answer_kind": {
+        "number": 1319
+      },
+      "mean_difficulty": 3.65
+    },
+    "eval_sample": {
+      "n": 300,
+      "bins": {
+        "medium": 107,
+        "easy": 159,
+        "hard": 34
+      },
+      "answer_kind": {
+        "number": 300
+      },
+      "mean_difficulty": 3.68
+    }
+  },
+  "tabmwp": {
+    "full_after_cleaning": {
+      "n": 7686,
+      "bins": {
+        "easy": 2223,
+        "medium": 2170,
+        "hard": 3293
+      },
+      "answer_kind": {
+        "number": 5694,
+        "text": 1992
+      },
+      "mean_difficulty": 5.59
+    },
+    "eval_sample": {
+      "n": 300,
+      "bins": {
+        "medium": 85,
+        "easy": 86,
+        "hard": 129
+      },
+      "answer_kind": {
+        "number": 222,
+        "text": 78
+      },
+      "mean_difficulty": 5.62,
+      "ques_type": {
+        "free_text": 222,
+        "multi_choice": 78
+      }
+    }
+  }
+}
