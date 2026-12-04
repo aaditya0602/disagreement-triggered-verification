@@ -24,6 +24,8 @@ def parse_args(argv=None):
     p.add_argument("--solver-max-tokens", type=int, default=512)
     p.add_argument("--verifier-max-tokens", type=int, default=640)
     p.add_argument("--diverse", action="store_true", help="second solver uses the alternative 'plan' prompt")
+    p.add_argument("--mixed-models", nargs="+", default=["qwen2.5:3b", "llama3.2:3b", "gemma2:2b"],
+                   help="one solver per model for the mixed3 vote")
     p.add_argument("--workflows", nargs="+", default=list(WORKFLOWS), choices=list(WORKFLOWS))
     p.add_argument("--workers", type=int, default=2)
     p.add_argument("--tag", default="main", help="results go to results/<tag>/")
@@ -51,7 +53,7 @@ def main(argv=None):
                 done.add((r["dataset"], r["id"], r["seed"], r["workflow"]))
 
     agents = Agents(OllamaClient(args.cache), args.model, args.verifier_model, args.temperature,
-                    args.solver_max_tokens, args.verifier_max_tokens, args.diverse)
+                    args.solver_max_tokens, args.verifier_max_tokens, args.diverse, args.mixed_models)
     lock = threading.Lock()
 
     def run_item(ex, seed):
