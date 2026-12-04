@@ -1,0 +1,23 @@
+{
+  "dataset": "tabmwp",
+  "n": 100,
+  "seeds": [
+    0
+  ],
+  "model": "qwen2.5:3b",
+  "verifier_model": "qwen2.5:7b",
+  "temperature": 0.7,
+  "solver_max_tokens": 512,
+  "verifier_max_tokens": 640,
+  "diverse": false,
+  "workflows": [
+    "single",
+    "always",
+    "triggered"
+  ],
+  "workers": 1,
+  "tag": "abl_verifier7b",
+  "data_dir": "data/processed",
+  "cache": "cache/llm_cache.jsonl",
+  "records_file": "records.jsonl"
+}
