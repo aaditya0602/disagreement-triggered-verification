@@ -12,7 +12,7 @@ import numpy as np
 from .data import load_jsonl
 from .scoring import is_correct
 
-WF_ORDER = ["single", "sc3", "always", "triggered", "triggered_vote"]
+WF_ORDER = ["single", "sc3", "sc5", "mixed3", "always", "triggered", "triggered_vote"]
 
 
 def load_records(tags, results_dir="results"):
@@ -90,7 +90,7 @@ def workflow_summary(recs):
     for ds, d in out.items():
         if {"single", "always", "triggered"} <= d.keys():
             s, a, t = (d[k]["accuracy"] for k in ("single", "always", "triggered"))
-            d["triggered"]["gain_retained"] = (t - s) / (a - s) if a != s else float("nan")
+            d["triggered"]["gain_retained"] = (t - s) / (a - s) if a > s else float("nan")
             d["triggered"]["token_saving_vs_always"] = 1 - d["triggered"]["tokens"] / d["always"]["tokens"]
     return out
 
@@ -168,10 +168,25 @@ def difficulty_analysis(recs):
     return out
 
 
+def answer_type_analysis(recs, examples):
+    out = {}
+    for (ds, wf), rs in _by(recs, "dataset", "workflow").items():
+        if ds != "tabmwp":
+            continue
+        for (kind,), sub in _by([dict(r, kind="choice" if examples[r["id"]].choices else "numeric") for r in rs],
+                             "kind").items():
+            row = {"n": len(sub), "accuracy": float(np.mean([r["correct"] for r in sub]))}
+            if wf == "triggered":
+                row["disagreement_rate"] = float(np.mean([r["disagreement"] for r in sub]))
+                row["agreement_but_wrong_rate"] = float(np.mean([not r["disagreement"] and not r["correct"] for r in sub]))
+            out.setdefault(ds, {}).setdefault(kind, {})[wf] = row
+    return out
+
+
 def analyze(recs, examples):
     return {"workflows": workflow_summary(recs), "significance": significance(recs),
             "signal": signal_analysis(recs, examples), "verifier": verifier_analysis(recs, examples),
-            "difficulty": difficulty_analysis(recs)}
+            "difficulty": difficulty_analysis(recs), "answer_type": answer_type_analysis(recs, examples)}
 
 
 def _pct(x):
@@ -218,6 +233,17 @@ def to_markdown(s) -> str:
                 row = s["difficulty"][ds]["triggered"]
                 L.append("| *disagreement %* | " + " | ".join(_pct(row[b]["disagreement_rate"]) if b in row else "-"
                                                             for b in bins) + " |")
+        if ds in s.get("answer_type", {}):
+            at = s["answer_type"][ds]
+            kinds = [k for k in ("numeric", "choice") if k in at]
+            L.append("\n| workflow | " + " | ".join(f"{k} (n={next(iter(at[k].values()))['n']})" for k in kinds)
+                     + " |\n|---|" + "---|" * len(kinds))
+            for wf in [w for w in WF_ORDER if any(w in at[k] for k in kinds)]:
+                L.append(f"| {wf} | " + " | ".join(_pct(at[k][wf]["accuracy"]) if wf in at[k] else "-" for k in kinds) + " |")
+            if all("triggered" in at[k] for k in kinds):
+                L.append("| *disagreement %* | " + " | ".join(_pct(at[k]["triggered"]["disagreement_rate"]) for k in kinds) + " |")
+                L.append("| *agree but wrong %* | " + " | ".join(_pct(at[k]["triggered"]["agreement_but_wrong_rate"])
+                                                              for k in kinds) + " |")
         L.append("")
     return "\n".join(L)
 
@@ -254,16 +280,17 @@ def main(argv=None):
         common = set.intersection(*({(r["dataset"], r["id"]) for r in rs} for rs in all_recs.values()))
         all_recs = {t: [r for r in rs if (r["dataset"], r["id"]) in common] for t, rs in all_recs.items()}
     summaries = {}
+    name = "summary_common" if args.first_seed_only or args.common_items else "summary"  # keep full summaries intact
     for tag in args.tags:
         recs = all_recs[tag]
         if args.first_seed_only:
             recs = [r for r in recs if r["seed"] == 0]
         s = analyze(recs, examples)
         summaries[tag] = s
-        with open(os.path.join(args.results_dir, tag, "summary.json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(args.results_dir, tag, f"{name}.json"), "w", encoding="utf-8") as f:
             json.dump(s, f, indent=2)
         md = to_markdown(s)
-        with open(os.path.join(args.results_dir, tag, "summary.md"), "w", encoding="utf-8") as f:
+        with open(os.path.join(args.results_dir, tag, f"{name}.md"), "w", encoding="utf-8") as f:
             f.write(f"# Results: {tag}\n\n{md}\n")
         print(f"## {tag}\n{md}")
     if len(args.tags) > 1:

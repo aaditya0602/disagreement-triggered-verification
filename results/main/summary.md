@@ -4,81 +4,91 @@
 
 | workflow | acc % (±std) | 95% CI | tokens/item | calls/item | latency s | verifier % | acc per 1k tok |
 |---|---|---|---|---|---|---|---|
-| single | 82.7 (±0.0) | 76.7–88.7 | 394 | 1.00 | 8.5 | 0.0 | 2.099 |
-| sc3 | 88.0 (±0.0) | 82.7–93.3 | 1159 | 3.00 | 9.4 | 0.0 | 0.759 |
-| always | 85.3 (±0.0) | 79.3–90.7 | 1673 | 3.00 | 15.9 | 100.0 | 0.510 |
-| triggered | 85.3 (±0.0) | 79.3–90.7 | 1046 | 2.21 | 12.3 | 21.3 | 0.816 |
-| triggered_vote | 88.0 (±0.0) | 82.7–93.3 | 870 | 2.21 | 9.1 | 0.0 | 1.012 |
+| single | 84.0 (±1.1) | 79.1–88.7 | 387 | 1.00 | 8.6 | 0.0 | 2.171 |
+| sc3 | 88.0 (±1.6) | 83.3–92.7 | 1156 | 3.00 | 9.7 | 0.0 | 0.761 |
+| always | 86.7 (±0.9) | 81.8–91.1 | 1664 | 3.00 | 16.5 | 100.0 | 0.521 |
+| triggered | 86.9 (±1.1) | 82.0–91.3 | 1026 | 2.20 | 12.5 | 20.4 | 0.847 |
+| triggered_vote | 88.0 (±1.6) | 83.1–92.4 | 862 | 2.20 | 9.4 | 0.0 | 1.021 |
 
-Triggered keeps 100.0% of the always-verify gain over single while using 37.5% fewer tokens than always-verify.
+Triggered keeps 108.3% of the always-verify gain over single while using 38.4% fewer tokens than always-verify.
 
-Disagreement rate 21.3%. P(single wrong | disagree) = 71.9%, P(single wrong | agree) = 2.5%. Agreement-but-wrong rate 2.0%. Disagreement catches 88.5% of single-agent errors. AUROC (pair disagreement) 0.906, AUROC (3-sample vote spread) 0.916.
+Disagreement rate 20.4%. P(single wrong | disagree) = 62.0%, P(single wrong | agree) = 4.2%. Agreement-but-wrong rate 3.3%. Disagreement catches 79.2% of single-agent errors. AUROC (pair disagreement) 0.850, AUROC (3-sample vote spread) 0.894.
 
 | comparison | A right, B wrong | A wrong, B right | McNemar p |
 |---|---|---|---|
-| triggered_vs_single | 5 | 1 | 0.219 |
-| triggered_vs_always | 0 | 0 | 1 |
-| triggered_vs_sc3 | 3 | 7 | 0.344 |
-| always_vs_single | 5 | 1 | 0.219 |
+| triggered_vs_single | 19 | 6 | 0.0146 |
+| triggered_vs_always | 1 | 0 | 1 |
+| triggered_vs_sc3 | 13 | 18 | 0.473 |
+| always_vs_single | 19 | 7 | 0.029 |
 | triggered_vote_vs_sc3 | 0 | 0 | 1 |
-| triggered_vote_vs_triggered | 7 | 3 | 0.344 |
+| triggered_vote_vs_triggered | 18 | 13 | 0.473 |
 
 | verifier input (workflow) | n | final correct % |
 |---|---|---|
-| agree_both_right (always) | 115 | 100.0 |
-| agree_both_wrong (always) | 3 | 0.0 |
-| disagree_both_wrong (always) | 11 | 9.1 |
-| disagree_one_right (always) | 21 | 57.1 |
-| disagree_both_wrong (triggered) | 11 | 9.1 |
-| disagree_one_right (triggered) | 21 | 57.1 |
+| agree_both_right (always) | 343 | 99.7 |
+| agree_both_wrong (always) | 15 | 0.0 |
+| disagree_both_wrong (always) | 21 | 4.8 |
+| disagree_one_right (always) | 71 | 66.2 |
+| disagree_both_wrong (triggered) | 21 | 4.8 |
+| disagree_one_right (triggered) | 71 | 66.2 |
 
 | workflow | easy | medium | hard |
 |---|---|---|---|
-| single | 85.7 | 75.5 | 88.2 |
-| sc3 | 90.5 | 85.7 | 82.4 |
-| always | 88.1 | 79.6 | 88.2 |
-| triggered | 88.1 | 79.6 | 88.2 |
-| triggered_vote | 90.5 | 85.7 | 82.4 |
-| *disagreement %* | 16.7 | 30.6 | 17.6 |
+| single | 86.9 | 78.9 | 84.3 |
+| sc3 | 90.5 | 84.4 | 86.3 |
+| always | 88.9 | 83.0 | 86.3 |
+| triggered | 89.3 | 83.0 | 86.3 |
+| triggered_vote | 90.5 | 84.4 | 86.3 |
+| *disagreement %* | 17.1 | 25.9 | 21.6 |
 
 ### tabmwp
 
 | workflow | acc % (±std) | 95% CI | tokens/item | calls/item | latency s | verifier % | acc per 1k tok |
 |---|---|---|---|---|---|---|---|
-| single | 88.0 (±0.0) | 82.7–92.7 | 350 | 1.00 | 6.7 | 0.0 | 2.511 |
-| sc3 | 88.7 (±0.0) | 83.3–93.3 | 1053 | 3.00 | 7.9 | 0.0 | 0.842 |
-| always | 88.7 (±0.0) | 83.3–93.3 | 1477 | 3.00 | 13.3 | 100.0 | 0.600 |
-| triggered | 89.3 (±0.0) | 84.0–94.0 | 952 | 2.21 | 10.2 | 21.3 | 0.939 |
-| triggered_vote | 87.3 (±0.0) | 82.0–92.0 | 800 | 2.22 | 7.6 | 0.0 | 1.091 |
+| single | 87.3 (±0.5) | 82.9–91.3 | 350 | 1.00 | 6.7 | 0.0 | 2.492 |
+| sc3 | 89.1 (±0.6) | 84.7–92.9 | 1050 | 3.00 | 7.7 | 0.0 | 0.849 |
+| always | 86.9 (±1.3) | 82.4–91.1 | 1464 | 3.00 | 13.1 | 100.0 | 0.593 |
+| triggered | 88.2 (±0.8) | 83.8–92.2 | 929 | 2.20 | 10.0 | 19.6 | 0.950 |
+| triggered_vote | 89.1 (±0.6) | 84.7–92.9 | 788 | 2.20 | 7.5 | 0.0 | 1.131 |
 
-Triggered keeps 200.0% of the always-verify gain over single while using 35.6% fewer tokens than always-verify.
+Triggered keeps n/a% of the always-verify gain over single while using 36.6% fewer tokens than always-verify.
 
-Disagreement rate 21.3%. P(single wrong | disagree) = 53.1%, P(single wrong | agree) = 0.8%. Agreement-but-wrong rate 0.7%. Disagreement catches 94.4% of single-agent errors. AUROC (pair disagreement) 0.915, AUROC (3-sample vote spread) 0.932.
+Disagreement rate 19.6%. P(single wrong | disagree) = 59.1%, P(single wrong | agree) = 1.4%. Agreement-but-wrong rate 1.1%. Disagreement catches 91.2% of single-agent errors. AUROC (pair disagreement) 0.910, AUROC (3-sample vote spread) 0.927.
 
 | comparison | A right, B wrong | A wrong, B right | McNemar p |
 |---|---|---|---|
-| triggered_vs_single | 5 | 3 | 0.727 |
-| triggered_vs_always | 1 | 0 | 1 |
-| triggered_vs_sc3 | 5 | 4 | 1 |
-| always_vs_single | 5 | 4 | 1 |
-| triggered_vote_vs_sc3 | 0 | 2 | 0.5 |
-| triggered_vote_vs_triggered | 4 | 7 | 0.549 |
+| triggered_vs_single | 14 | 10 | 0.541 |
+| triggered_vs_always | 6 | 0 | 0.0312 |
+| triggered_vs_sc3 | 9 | 13 | 0.523 |
+| always_vs_single | 14 | 16 | 0.856 |
+| triggered_vote_vs_sc3 | 0 | 0 | 1 |
+| triggered_vote_vs_triggered | 13 | 9 | 0.523 |
 
 | verifier input (workflow) | n | final correct % |
 |---|---|---|
-| agree_both_right (always) | 117 | 99.1 |
-| agree_both_wrong (always) | 1 | 0.0 |
-| disagree_both_wrong (always) | 7 | 0.0 |
-| disagree_one_right (always) | 25 | 68.0 |
-| disagree_both_wrong (triggered) | 7 | 0.0 |
-| disagree_one_right (triggered) | 25 | 68.0 |
+| agree_both_right (always) | 357 | 98.3 |
+| agree_both_wrong (always) | 5 | 0.0 |
+| disagree_both_wrong (always) | 24 | 4.2 |
+| disagree_one_right (always) | 64 | 60.9 |
+| disagree_both_wrong (triggered) | 24 | 4.2 |
+| disagree_one_right (triggered) | 64 | 60.9 |
 
 | workflow | easy | medium | hard |
 |---|---|---|---|
-| single | 89.6 | 91.4 | 85.1 |
-| sc3 | 93.8 | 91.4 | 83.6 |
-| always | 89.6 | 100.0 | 82.1 |
-| triggered | 91.7 | 100.0 | 82.1 |
-| triggered_vote | 91.7 | 91.4 | 82.1 |
-| *disagreement %* | 14.6 | 20.0 | 26.9 |
+| single | 88.9 | 89.5 | 85.1 |
+| sc3 | 92.4 | 92.4 | 85.1 |
+| always | 88.2 | 93.3 | 82.6 |
+| triggered | 90.3 | 95.2 | 83.1 |
+| triggered_vote | 92.4 | 92.4 | 85.1 |
+| *disagreement %* | 13.9 | 18.1 | 24.4 |
+
+| workflow | numeric (n=336) | choice (n=114) |
+|---|---|---|
+| single | 84.5 | 95.6 |
+| sc3 | 86.0 | 98.2 |
+| always | 84.5 | 93.9 |
+| triggered | 84.8 | 98.2 |
+| triggered_vote | 86.0 | 98.2 |
+| *disagreement %* | 24.1 | 6.1 |
+| *agree but wrong %* | 1.5 | 0.0 |
 
