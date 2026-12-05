@@ -1,0 +1,128 @@
+{
+  "main": {
+    "gsm8k": {
+      "single": 0.79,
+      "triggered": 0.82,
+      "always": 0.82,
+      "disagreement": 0.25,
+      "trig_tokens": 1100.12,
+      "always_tokens": 1730.37
+    },
+    "tabmwp": {
+      "single": 0.87,
+      "triggered": 0.88,
+      "always": 0.87,
+      "disagreement": 0.22,
+      "trig_tokens": 953.69,
+      "always_tokens": 1472.46
+    }
+  },
+  "abl_temp0.3": {
+    "gsm8k": {
+      "single": 0.87,
+      "triggered": 0.88,
+      "always": 0.88,
+      "disagreement": 0.16,
+      "trig_tokens": 973.75,
+      "always_tokens": 1622.44
+    },
+    "tabmwp": {
+      "single": 0.88,
+      "triggered": 0.89,
+      "always": 0.89,
+      "disagreement": 0.18,
+      "trig_tokens": 895.24,
+      "always_tokens": 1424.24
+    }
+  },
+  "abl_temp1.0": {
+    "gsm8k": {
+      "single": 0.82,
+      "triggered": 0.83,
+      "always": 0.82,
+      "disagreement": 0.25,
+      "trig_tokens": 1101.22,
+      "always_tokens": 1754.43
+    },
+    "tabmwp": {
+      "single": 0.83,
+      "triggered": 0.87,
+      "always": 0.87,
+      "disagreement": 0.19,
+      "trig_tokens": 915.12,
+      "always_tokens": 1451.61
+    }
+  },
+  "abl_diverse": {
+    "gsm8k": {
+      "single": 0.79,
+      "triggered": 0.84,
+      "always": 0.84,
+      "disagreement": 0.23,
+      "trig_tokens": 1071.04,
+      "always_tokens": 1691.96
+    },
+    "tabmwp": {
+      "single": 0.87,
+      "triggered": 0.87,
+      "always": 0.86,
+      "disagreement": 0.16,
+      "trig_tokens": 877.46,
+      "always_tokens": 1425.01
+    }
+  },
+  "abl_verifier7b": {
+    "gsm8k": {
+      "single": 0.79,
+      "triggered": 0.85,
+      "always": 0.85,
+      "disagreement": 0.25,
+      "trig_tokens": 1073.54,
+      "always_tokens": 1679.34
+    },
+    "tabmwp": {
+      "single": 0.87,
+      "triggered": 0.93,
+      "always": 0.92,
+      "disagreement": 0.22,
+      "trig_tokens": 936.75,
+      "always_tokens": 1433.67
+    }
+  },
+  "abl_verifier_llama": {
+    "gsm8k": {
+      "single": 0.79,
+      "triggered": 0.82,
+      "always": 0.67,
+      "disagreement": 0.25,
+      "trig_tokens": 1123.57,
+      "always_tokens": 2004.87
+    },
+    "tabmwp": {
+      "single": 0.87,
+      "triggered": 0.83,
+      "always": 0.67,
+      "disagreement": 0.22,
+      "trig_tokens": 985.0,
+      "always_tokens": 1734.36
+    }
+  },
+  "abl_model1.5b": {
+    "gsm8k": {
+      "single": 0.59,
+      "triggered": 0.59,
+      "always": 0.59,
+      "disagreement": 0.46,
+      "trig_tokens": 922.84,
+      "always_tokens": 1222.58
+    },
+    "tabmwp": {
+      "single": 0.65,
+      "triggered": 0.64,
+      "always": 0.64,
+      "disagreement": 0.4,
+      "trig_tokens": 738.18,
+      "always_tokens": 1006.46
+    }
+  }
+}

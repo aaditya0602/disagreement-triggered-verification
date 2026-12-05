@@ -1,0 +1,84 @@
+{
+  "gsm8k": {
+    "single": {
+      "n": 100,
+      "accuracy": 0.79,
+      "tokens": 400.55
+    },
+    "sc3": {
+      "n": 100,
+      "accuracy": 0.86,
+      "tokens": 1180.42,
+      "all_agree_wrong": 0.02,
+      "disagreement_rate": 0.31
+    },
+    "sc5": {
+      "n": 100,
+      "accuracy": 0.88,
+      "tokens": 1970.13
+    },
+    "mixed3": {
+      "n": 100,
+      "accuracy": 0.84,
+      "tokens": 1038.33,
+      "all_agree_wrong": 0.01,
+      "disagreement_rate": 0.52
+    },
+    "triggered_vote": {
+      "n": 100,
+      "accuracy": 0.86,
+      "tokens": 899.99
+    },
+    "m:llama3.2:3b": {
+      "n": 100,
+      "accuracy": 0.79,
+      "tokens": null
+    },
+    "m:gemma2:2b": {
+      "n": 100,
+      "accuracy": 0.57,
+      "tokens": null
+    }
+  },
+  "tabmwp": {
+    "single": {
+      "n": 100,
+      "accuracy": 0.87,
+      "tokens": 349.35
+    },
+    "sc3": {
+      "n": 100,
+      "accuracy": 0.88,
+      "tokens": 1042.66,
+      "all_agree_wrong": 0.0,
+      "disagreement_rate": 0.3
+    },
+    "sc5": {
+      "n": 100,
+      "accuracy": 0.91,
+      "tokens": 1733.33
+    },
+    "mixed3": {
+      "n": 100,
+      "accuracy": 0.84,
+      "tokens": 935.21,
+      "all_agree_wrong": 0.01,
+      "disagreement_rate": 0.48
+    },
+    "triggered_vote": {
+      "n": 100,
+      "accuracy": 0.88,
+      "tokens": 795.19
+    },
+    "m:llama3.2:3b": {
+      "n": 100,
+      "accuracy": 0.69,
+      "tokens": null
+    },
+    "m:gemma2:2b": {
+      "n": 100,
+      "accuracy": 0.58,
+      "tokens": null
+    }
+  }
+}
