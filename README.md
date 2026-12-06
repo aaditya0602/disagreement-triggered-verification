@@ -1,7 +1,7 @@
 # Disagreement-Triggered Verification for Cost-Efficient Multi-Agent LLM Workflows
 
 **CS4824 / ECE4424 Machine Learning, Fall 2026, Group 29**
-Aaditya Arora · Laksh Bharani · Advaith Malka · Sahaj Chettri · Sudarshan Lamichhane
+Aaditya Arora · Laksh Bharani · Advaith Malka · Sahaj Chhetri · Sudarshan Lamichhane
 
 Multi-agent LLM pipelines often add a *verifier* agent to catch mistakes, but calling it on every
 question costs tokens and latency even when a single agent was already right. We test a simple
@@ -28,14 +28,15 @@ dtv/
   data.py        GSM8K / TabMWP loading, cleaning, table linearisation, difficulty bins, stratified sampling
   scoring.py     answer extraction + normalisation + exact-match scoring (no LLM judge)
   prompts.py     solver and verifier prompt templates
-  workflows.py   single, sc3, always, triggered
+  workflows.py   single, sc3, always, triggered, triggered_vote, plus sc5 and mixed3 for the vote ablation
   run.py         experiment runner -> results/<tag>/records.jsonl
   analysis.py    accuracy, bootstrap CIs, McNemar tests, cost, disagreement-as-signal, verifier behaviour
   plots.py       report / slide figures -> figures/
 scripts/
   prepare_data.py   download + preprocess datasets -> data/processed/
   run_main.sh       main experiment (4 workflows x 2 datasets x 150 items x 3 seeds)
-  run_ablations.sh  temperature, prompt diversity, verifier strength, model size
+  run_ablations.sh  temperature, prompt diversity, verifier strength and family, model size, voting
+  vote_ablation.py  voting table -> results/votes.md, report/table_votes.tex
 tests/              unit tests for scoring, workflows and statistics (no model needed)
 data/processed/     the exact evaluation items used (300 per dataset, fixed seed)
 results/            raw per-item records and summaries for every run
@@ -50,6 +51,8 @@ pip install -r requirements.txt
 ollama pull qwen2.5:3b          # main model
 ollama pull qwen2.5:7b          # verifier-strength ablation (optional)
 ollama pull qwen2.5:1.5b        # model-size ablation (optional)
+ollama pull llama3.2:3b         # other-family verifier and mixed vote (optional)
+ollama pull gemma2:2b           # mixed vote (optional)
 python -m unittest discover -s tests -t .
 ```
 
@@ -105,27 +108,48 @@ P(wrong | agree), the agreement-but-wrong rate, the recall of single-agent error
 
 ## Results
 
-*Preliminary: seed 0, 150 questions per dataset, Qwen2.5-3B-Instruct. Full 3-seed results and ablations will replace this section.*
+Qwen2.5-3B-Instruct for every agent, 150 questions per dataset, 3 seeds. Accuracy is mean ± std over seeds;
+tokens and calls are per question.
 
-| workflow | GSM8K acc % | GSM8K tokens/q | TabMWP acc % | TabMWP tokens/q |
-|---|---|---|---|---|
-| Single agent | 82.7 | 394 | 88.0 | 350 |
-| Self-consistency (3 votes) | 88.0 | 1159 | 88.7 | 1053 |
-| Always verify | 85.3 | 1673 | 88.7 | 1477 |
-| **Disagreement-triggered (ours)** | 85.3 | 1046 | 89.3 | 952 |
-| **Triggered vote (ours)** | 88.0 | 870 | 87.3 | 800 |
+| workflow | GSM8K acc % | tokens | calls | TabMWP acc % | tokens | calls |
+|---|---|---|---|---|---|---|
+| single agent | 84.0 ± 1.1 | 387 | 1.00 | 87.3 ± 0.5 | 350 | 1.00 |
+| self-consistency (3 votes) | 88.0 ± 1.6 | 1156 | 3.00 | 89.1 ± 0.6 | 1050 | 3.00 |
+| always verify | 86.7 ± 0.9 | 1664 | 3.00 | 86.9 ± 1.3 | 1464 | 3.00 |
+| **triggered (verifier)** | 86.9 ± 1.1 | 1026 | 2.20 | 88.2 ± 0.8 | 929 | 2.20 |
+| **triggered (vote)** | 88.0 ± 1.6 | 862 | 2.20 | 89.1 ± 0.6 | 788 | 2.20 |
 
-* **GSM8K:** the verifier runs on 21% of questions (37% fewer tokens than always-verify). When the two solvers agree, the single agent is wrong 3% of the time, vs 72% when they disagree (AUROC 0.91).
-* **TabMWP:** the verifier runs on 21% of questions (36% fewer tokens than always-verify). When the two solvers agree, the single agent is wrong 1% of the time, vs 53% when they disagree (AUROC 0.92).
+* The solvers disagree on about 20% of questions. When they agree, the single agent is wrong 4.2% (GSM8K) and
+  1.4% (TabMWP) of the time; when they disagree, 62% and 59%. Disagreement flags 79% and 91% of single-agent
+  errors (AUROC 0.85 and 0.91).
+* The triggered workflow uses 37-38% fewer tokens than always-verify and is at least as accurate. On TabMWP
+  always-verify drops below the single agent because the verifier overturns 6 of 357 answers that both solvers
+  got right; the triggered workflow never calls it on those (McNemar p = 0.031).
+* The 3B verifier picks the right side of a split only 66% (GSM8K) and 61% (TabMWP) of the time. A third vote
+  on disagreement gives exactly the answers of three-vote self-consistency with 25% fewer tokens.
+* Ablations (seed 0, first 100 questions): a 7B verifier lifts the triggered workflow 6 points over the single
+  agent on both datasets; with a 1.5B model the solvers disagree 40-46% of the time and verification adds
+  nothing.
+* A 3B verifier from another family (Llama-3.2-3B) is worse than the Qwen one: always-verify drops to 67% on both
+  datasets because it changes 15/72 and 16/77 agreed correct answers (some replies hit the token limit before an
+  `Answer:` line). The triggered workflow avoids most of this but still loses 4 points on TabMWP.
+* Voting (same 100 questions): 5 Qwen votes reach 88% / 91% at 1.7x the tokens of 3 votes. A mixed vote with one
+  sample each from Qwen, Llama and Gemma gets 84% / 84%, below 3 Qwen votes, because the two weaker models can
+  outvote a correct Qwen.
+* TabMWP multiple choice vs numeric (main run): multiple-choice questions are near the ceiling (single agent 95.6%,
+  solvers disagree 6%, never agree on a wrong answer). Almost all of the room for extra calls is on numeric
+  questions.
 
-Full tables: `results/main/summary.md`. Figures: `figures/`.
+Full tables: `results/main/summary.md`, `results/ablations.md`, `results/votes.md`, `results/failure_cases.md`.
+Figures: `figures/`.
+Notes on reading the numbers: `docs/analysis_notes.md`.
 
 ## Team
 
 | member | role |
 |---|---|
 | Laksh Bharani, Aaditya Arora | workflow implementation, experiment design, analysis |
-| Advaith Malka, Sahaj Chettri | benchmark / data preparation and evaluation |
+| Advaith Malka, Sahaj Chhetri | benchmark / data preparation and evaluation |
 | Sudarshan Lamichhane | literature review, baselines, report writing |
 
 ## References
