@@ -2,8 +2,7 @@
   "dataset": "gsm8k",
   "n": 150,
   "seeds": [
-    1,
-    2
+    0
   ],
   "model": "qwen2.5:3b",
   "verifier_model": null,
@@ -12,14 +11,11 @@
   "verifier_max_tokens": 640,
   "diverse": false,
   "workflows": [
-    "single",
-    "sc3",
-    "always",
-    "triggered"
+    "triggered_vote"
   ],
   "workers": 1,
   "tag": "main",
   "data_dir": "data/processed",
   "cache": "cache/llm_cache.jsonl",
-  "records_file": "records.jsonl"
+  "records_file": "records_vote.jsonl"
 }
